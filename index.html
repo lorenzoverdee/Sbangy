@@ -169,6 +169,23 @@ box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -8px 12px rgba(255,255,
 .tl{position:relative;margin-left:6px;padding-left:16px;border-left:2px solid var(--line)}.tld{font-size:.76rem;color:var(--mute);margin:12px 0 6px;text-transform:capitalize}
 .tl .item{position:relative}.tl .item::before{content:"";position:absolute;left:-24px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .lph{display:block;max-width:100%;max-height:140px;border-radius:12px;margin-top:8px;cursor:pointer}.cap.open{cursor:pointer;border-left-color:var(--gold)}.cap.mine{cursor:pointer}
+/* ===== NOTIFICA CHAT: impossibile non vederla ===== */
+#chatBtn .dot{width:auto;min-width:24px;height:24px;padding:0 6px;border-radius:12px;top:-8px;right:-8px;font:700 .78rem/20px var(--sans);font-style:normal;color:#fff;text-align:center;box-shadow:0 0 14px 2px #ff3b30;animation:dotpop 1s ease-in-out infinite}
+@keyframes dotpop{50%{transform:scale(1.25)}}
+#chatBtn.alert{animation:wig 2.4s ease-in-out infinite}
+#chatBtn.alert::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #ff3b30;pointer-events:none;animation:rng 1.5s ease-out infinite}
+@keyframes rng{0%{transform:scale(.95);opacity:.95}100%{transform:scale(2.3);opacity:0}}
+@keyframes wig{0%,55%,100%{transform:none}60%{transform:rotate(-16deg) scale(1.15)}67%{transform:rotate(14deg) scale(1.15)}74%{transform:rotate(-10deg) scale(1.08)}81%{transform:rotate(6deg)}}
+#chatBtn.bang{animation:bang 1.4s ease-in-out}
+@keyframes bang{0%{transform:scale(1)}12%{transform:scale(1.7) rotate(-14deg)}27%{transform:scale(1.5) rotate(14deg)}42%{transform:scale(1.7) rotate(-10deg)}57%{transform:scale(1.4) rotate(8deg)}100%{transform:scale(1)}}
+#nbanner{position:fixed;top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translate(-50%,-40px) scale(.9);width:min(92vw,430px);z-index:95;padding:13px 14px;border-radius:22px;display:flex;gap:12px;align-items:center;cursor:pointer;color:#fff;
+background:linear-gradient(145deg,rgba(70,45,80,.92),rgba(22,16,34,.94));border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
+box-shadow:0 16px 44px -10px rgba(0,0,0,.8),0 0 0 3px rgba(255,59,48,.55),inset 0 1px 1px rgba(255,255,255,.5);opacity:0;visibility:hidden;transition:.45s cubic-bezier(.2,1.3,.4,1)}
+#nbanner.on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
+#nbanner .av{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem}#nbanner .av img{width:100%;height:100%;object-fit:cover}
+#nbanner .bt{display:flex;flex-direction:column;gap:2px;min-width:0}#nbanner .bt b{font-size:.92rem}#nbanner .bt span{font-size:.86rem;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nbanner .bt small{font-size:.68rem;opacity:.65}
+html.desk #nbanner{top:78px}
 /* ===== VERSIONE COMPUTER (rilevata in automatico, modificabile nelle Opzioni) ===== */
 html.desk{font-size:118%}html.desk body{padding:0}
 html.desk #app{max-width:none;width:100%;display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto 1fr;column-gap:28px;padding:0 32px}
@@ -239,14 +256,14 @@ html.desk button:not(:disabled):hover{filter:brightness(1.12)}
 </div>
 <div id="splash"><div class="sp glass" id="spCard"><div class="ic">🎁</div><h2>La lettera dei 5 mesi</h2><p id="spS"></p><button class="btn" id="spOpen">Apri la lettera</button><small>Tocca fuori per continuare</small></div></div>
 <div id="mascot"><div id="bub"></div></div>
-<button id="createBtn" aria-label="Crea una carta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><div id="utoast" class="glass"></div>
+<button id="createBtn" aria-label="Crea una carta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><div id="utoast" class="glass"></div><div id="nbanner" role="alert"></div>
 <button id="chatBtn" aria-label="Chat con Sbang"><span id="chatAv"></span><i class="dot" id="chatDot"></i></button><div id="chat"></div><div id="reveal"></div>
 <canvas id="fx"></canvas><div id="toast" class="glass"></div><div id="modal"><div class="sheet" id="sheet"></div></div>
 
 <script>
 "use strict";
 /* ================= DATI ================= */
-const CATS={all:{n:"Misto",c:"#f6eef0"},rom:{n:"Romantiche",c:"#f4a6b8"},fun:{n:"Divertenti",c:"#ffc857"},hot:{n:"Piccanti",c:"#e0314f"},cpn:{n:"Coupon",c:"#e9b44c"}};
+const CATS={all:{n:"Misto",c:"#f6eef0"},rom:{n:"Romantiche",c:"#f4a6b8"},fun:{n:"Divertenti",c:"#ffc857"},hot:{n:"Piccanti",c:"#e0314f"},cpn:{n:"Coupon",c:"#e9b44c"},quiz:{n:"Quanto mi conosci",c:"#7fdbe0"}};
 // [categoria, testo, tipo, livello(1 dolce,2 medio,3 audace), coupon?, secondi timer]
 const BASE=[
 ["rom","Qual è il momento in cui hai capito che stavamo davvero insieme?","Domanda",1],
@@ -299,8 +316,65 @@ const BASE=[
 ["fun","Sei obbligato/a a farti fare 5 secondi di solletico sotto i piedi.","Penitenza",2,0,5],
 ["cpn","🕵️ Ladro di coupon: ruba un coupon non ancora riscattato all'altra persona.","Sfida",1,0,0,1,"steal"],
 ["cpn","🎭 Furto con destrezza: ruba un coupon all'altra persona e, per sdebitarti, falle un complimento.","Sfida",1,0,0,1,"steal"],
-["cpn","🗝️ Il colpo del secolo: ruba il coupon che preferisci e fai la danza della vittoria.","Sfida",2,0,0,1,"steal"]
-].map((a,i)=>({id:"b"+i,cat:a[0],t:a[1],k:a[2],l:a[3],cp:!!a[4],s:a[5]||0,r:!!a[6],a:a[7]||null}));
+["cpn","🗝️ Il colpo del secolo: ruba il coupon che preferisci e fai la danza della vittoria.","Sfida",2,0,0,1,"steal"],
+["rom","Scrivi un messaggio d'amore sul telefono dell'altra persona: lo troverà domani mattina.","Sfida",1],
+["rom","Racconta com'ero la prima volta che mi hai visto/a, con tutti i dettagli.","Domanda",1],
+["rom","Dimmi una cosa che hai imparato da me.","Domanda",1],
+["rom","Fai una promessa piccola e concreta per questa settimana.","Sfida",1],
+["rom","Un ballo lento con l'altra persona, anche senza musica.","Sfida",1,0,60],
+["rom","Dì tre cose per cui sei grato/a grazie a noi.","Domanda",1],
+["rom","Descrivi il nostro appuntamento perfetto, nei dettagli.","Domanda",1],
+["rom","Scrivete insieme una lista di 5 posti dove vorreste andare.","Sfida",1],
+["fun","Mima un film: l'altra persona deve indovinarlo.","Sfida",2,0,60],
+["fun","Fai un discorso su perché l'altra persona merita un premio.","Sfida",2,0,30],
+["fun","Parla con un accento regionale scelto dall'altra persona.","Penitenza",2,0,180],
+["fun","Fate una foto buffa insieme: vale la più brutta.","Sfida",2],
+["fun","Prepara una bevanda improvvisata con quello che c'è in casa e falla assaggiare.","Sfida",2],
+["fun","Inventate una storia a turno, una frase a testa, per 5 giri.","Sfida",2],
+["fun","Canticchia 10 secondi di una canzone: l'altra persona deve indovinarla.","Sfida",2,0,10],
+["fun","Fai il verso di un animale finché l'altra persona non indovina.","Sfida",2],
+["fun","Resisti 45 secondi al solletico senza ridere.","Sfida",2,0,45],
+["fun","Resta in equilibrio su un piede più a lungo dell'altra persona.","Sfida",2,0,60],
+["hot","Dai un bacio lento, senza fretta.","Sfida",2,0,30],
+["hot","Sussurra all'orecchio cosa vorresti fare stasera.","Sfida",3],
+["hot","Massaggio a collo e spalle.","Sfida",2,0,180],
+["hot","Bendati. Il partner ti darà 3 baci in 3 punti vicinissimi della stessa zona (a pochi centimetri tra loro). Devi indovinare l'esatta posizione e l'ordine.","Sfida",3],
+["hot","Racconta il momento più passionale che ricordi di noi.","Domanda",3],
+["hot","Scegli una canzone e fai un mini spogliarello, anche scherzoso.","Sfida",3,0,0,0,null,"a"],
+["cpn","Una serata di giochi da tavolo scelti da te.","Coupon",1,1],
+["cpn","Una cena fuori decisa da te.","Coupon",1,1],
+["cpn","15 minuti di abbracci senza interruzioni.","Coupon",1,1],
+["cpn","\"Ho ragione io\": vinci una discussione.","Coupon",1,1],
+["cpn","Una playlist fatta apposta per te.","Coupon",1,1],
+["cpn","Un bacio della buonanotte lungo, a richiesta.","Coupon",1,1],
+["cpn","Scambio di coupon: scambia uno dei tuoi con uno a scelta dell'altra persona.","Sfida",1,0,0,1,"swap"],
+["cpn","Gettone bonus: ricevi un gettone in più per passare.","Sfida",1,0,0,1,"token"],
+["cpn","Doppio turno: peschi due carte di fila.","Sfida",1,0,0,1,"double"],
+["quiz","Qual è il colore preferito dell'altra persona?","Quiz",1],
+["quiz","Qual è il piatto preferito dell'altra persona?","Quiz",1],
+["quiz","Qual è il film o la serie preferita dell'altra persona?","Quiz",1],
+["quiz","Qual è la canzone del momento dell'altra persona?","Quiz",1],
+["quiz","Qual è la più grande paura dell'altra persona?","Quiz",1],
+["quiz","Qual è il sogno nel cassetto dell'altra persona?","Quiz",1],
+["quiz","Che animale rappresenta di più l'altra persona?","Quiz",1],
+["quiz","Dove vorrebbe andare in vacanza l'altra persona?","Quiz",1],
+["quiz","Cosa ordina sempre al bar o al ristorante l'altra persona?","Quiz",1],
+["quiz","Qual è la stagione preferita dell'altra persona?","Quiz",1],
+["quiz","Qual è la prima cosa che fa l'altra persona appena sveglia?","Quiz",1],
+["quiz","Qual è il pregio più grande dell'altra persona?","Quiz",1],
+["quiz","Qual è il difetto più grande dell'altra persona?","Quiz",1],
+["quiz","Chi è il migliore amico o la migliore amica dell'altra persona?","Quiz",1],
+["quiz","Qual è il profumo preferito dell'altra persona?","Quiz",1],
+["quiz","Qual è il dolce preferito dell'altra persona?","Quiz",1],
+["quiz","Cosa fa arrabbiare subito l'altra persona?","Quiz",1],
+["quiz","Cosa fa ridere sempre l'altra persona?","Quiz",1],
+["quiz","Quale ricordo d'infanzia ti ha raccontato l'altra persona?","Quiz",1],
+["quiz","Quale regalo renderebbe felicissima l'altra persona?","Quiz",1],
+["quiz","Qual è la cosa che l'altra persona ama di più di te?","Quiz",1],
+["quiz","Che numero di scarpe porta l'altra persona?","Quiz",1],
+["quiz","Quando è il compleanno della mamma o del papà dell'altra persona?","Quiz",1],
+["quiz","Elenca 5 cose che ama l'altra persona: quante ne indovini?","Quiz",1,0,30]
+].map((a,i)=>({id:"b"+i,cat:a[0],t:a[1],k:a[2],l:a[3],cp:!!a[4],s:a[5]||0,r:!!a[6],a:a[7]||null,o:a[8]||null}));
 const PEN=["Canta una strofa a squarciagola","Un bacio sulla fronte all'altro","Tre complimenti, subito","Fai il verso di un animale scelto dall'altro","Balla per venti secondi","Racconta un segreto innocuo"];
 const PC={a:"#f48fb1",b:"#6ec1ff"};
 const BT={bg:"#0f111a",bg2:"#3a1424",ink:"#f6eef0",mute:"#b5a3ad",acc:"#f4a6b8",acc2:"#d6304f",gold:"#e9b44c",glass:"rgba(255,255,255,.06)",line:"rgba(255,255,255,.13)"};
@@ -317,6 +391,7 @@ const IC={
 all:'<path d="M12 3l2 6 6 .5-4.6 4 1.6 6-5-3.5L7 19.5l1.6-6L4 9.5 10 9z"/>',rom:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
 fun:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/>',hot:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-5 1-9z"/>',
 cpn:'<path d="M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6z"/>',
+quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
 draw:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 15l-2-2a1.5 1.5 0 0 1 2-2 1.5 1.5 0 0 1 2 2z"/>',
 diary:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/>',plus:'<path d="M12 5v14M5 12h14"/>',set:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
 gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M8 8a2.5 2.5 0 1 1 4-2 2.5 2.5 0 1 1 4 2"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
@@ -349,7 +424,7 @@ const D4=new Date(2026,11,4),D17=new Date(2026,11,17),D9=new Date(2026,11,9);
 // Fino al 9 dicembre: solo 3 carte fisse (domanda, sfida con timer, coupon), sempre le stesse e nello stesso ordine
 const DEMO=["b0","b3","b18"];
 const demoOn=()=>now()<D9&&!S.gameOk;
-let current=null,drawer="a",busy=false,AC=null,tok={a:2,b:2},tokShown=false,curView="draw",memTab="cpn"; // tok: gettoni, si azzerano a ogni apertura
+let current=null,drawer="a",busy=false,AC=null,tok={a:2,b:2},tokShown=false,curView="draw",memTab="cpn",keepTurn=false; // tok: gettoni, si azzerano a ogni apertura
 
 /* ================= UTILITÀ ================= */
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2000);}
@@ -556,7 +631,7 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go
 function renderTurn(){document.documentElement.style.setProperty("--pc",PC[S.turn]);const h=`Tocca a <b>${esc(S.names[S.turn])}</b>`;$("turnTag").innerHTML=h;$("turnTag2").innerHTML=h;updatePass();}
 $("turnTag").addEventListener("click",e=>{e.stopPropagation();S.turn=S.turn==="a"?"b":"a";save();renderTurn();snd(440,.08);}); // tocca il nome per cambiare turno a mano
 function renderChips(){$("chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${S.filter===k?"on":""}" data-k="${k}" style="--c:${v.c}"><i></i>${v.n}</button>`).join("")+'<span class="sep"></span>'+[[1,"🌸 Dolce"],[2,"😄 Media"],[3,"🔥 Audace"]].map(([l,n])=>`<button class="chip ${S.lvl===l?"on":""}" data-l="${l}" style="--c:#ffc857"><i></i>${n}</button>`).join("");
- $("newCats").innerHTML=Object.entries(CATS).filter(([k])=>k!=="all").map(([k,v],i)=>`<button class="chip ${k===newCat?"on":""}" data-k="${k}" style="--c:${v.c}"><i></i>${v.n}</button>`).join("");}
+ $("newCats").innerHTML=Object.entries(CATS).filter(([k])=>k!=="all"&&k!=="quiz").map(([k,v],i)=>`<button class="chip ${k===newCat?"on":""}" data-k="${k}" style="--c:${v.c}"><i></i>${v.n}</button>`).join("");}
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;if(b.dataset.l)S.lvl=+b.dataset.l;else S.filter=b.dataset.k;save();renderChips();});
 let newCat="rom";
 $("newCats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;newCat=b.dataset.k;renderChips();});
@@ -574,11 +649,11 @@ function draw(){
   const dm=demoOn();if(dm&&S.demoN>=DEMO.length){demoLockMsg();return;}busy=true;
   const pool=all().filter(c=>c.l<=S.lvl&&(S.filter==="all"||c.cat===S.filter));
   if(!dm&&!pool.length){toast("Nessuna carta con questi filtri");busy=false;return;}
-  const pick=dm?byId(DEMO[S.demoN]):pickCard(pool);current=pick;drawer=S.turn;
+  const pick=dm?byId(DEMO[S.demoN]):pickCard(pool);if(!pick){toast("Nessuna carta con questi filtri");busy=false;return;}current=pick;drawer=S.turn;
   const card=$("card"),deck=$("deck"),cat=CATS[pick.cat];
   deck.classList.remove("shake");void deck.offsetWidth;deck.classList.add("shake");buzz(15);snd(300,.1);react("hop","Chi sarà?");
   card.style.setProperty("--cc",cat.c);$("ctag").innerHTML=svg(pick.cat)+cat.n;$("ctxt").textContent=pick.t;
-  $("ckind").textContent=pick.cp?"Coupon di "+S.names[drawer]:pick.k;$("hint").textContent="";
+  $("ckind").textContent=pick.cp?"Coupon di "+S.names[drawer]:pick.cat==="quiz"?"Risponde "+S.names[drawer]+" · l'altra persona conferma":pick.k;$("hint").textContent="";
   clearInterval(draw.t);const tb=$("timerBtn");tb.classList.remove("run");tb.style.display=pick.s?"inline-flex":"none";tb.textContent="⏱ "+tf(pick.s);
   setTimeout(()=>{card.classList.add("show");deck.style.visibility="hidden";requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.add("flip")));
     setTimeout(()=>{$("actions").classList.add("on");updateFav();dodge();busy=false;snd(660,.18);buzz([10,40,10]);
@@ -586,7 +661,8 @@ function draw(){
 }
 $("deck").addEventListener("click",draw);
 function nextTurn(){if(demoOn()&&current&&current.id===DEMO[S.demoN])S.demoN++; // la carta di prova conta solo quando la completi
- S.turn=S.turn==="a"?"b":"a";S.mile=S.mile||0;save();setTimeout(()=>{resetCard();renderTurn();},300);}
+ if(keepTurn)keepTurn=false;else S.turn=S.turn==="a"?"b":"a"; // "doppio turno": resta lo stesso giocatore
+ S.mile=S.mile||0;save();setTimeout(()=>{resetCard();renderTurn();},300);}
 function diaryModal(c){
  let v=0,photo=null;modal(`<h2>Com'è andata?</h2><p>${esc(c.t)}</p><div class="hearts" id="hr">${[1,2,3,4,5].map(n=>`<button data-v="${n}">💗</button>`).join("")}</div>
  <textarea id="note" placeholder="Una nota (facoltativa)"></textarea><button class="btn ghost" id="micN" style="margin-top:8px">🎙 Detta</button><button class="btn ghost" id="phBtn" style="margin-top:8px">📷 Foto</button><input type="file" id="phIn" accept="image/*" style="display:none"><div id="phPrev" style="text-align:center;padding:6px"></div><button class="btn full" id="saveLog">Salva nel diario</button><button class="btn ghost full" id="skipLog">Salta</button>`);
@@ -597,7 +673,17 @@ function diaryModal(c){
   const ms=[10,25,50,100].filter(m=>S.done>=m).length;if(ms>(S.mile||0)){S.mile=ms;confetti(120);react("cheer","Nuovo traguardo! 🏆");toast("Traguardo: "+S.done+" carte insieme!");sbQuip(Q.ms,1);}else{react("cheer","Bravi!");sbQuip(Q.done);}
   save();closeM();nextTurn();};
  $("saveLog").onclick=()=>fin(true);$("skipLog").onclick=()=>fin(false);}
-$("doneBtn").addEventListener("click",()=>{if(!current)return;const c=current;if(c.a==="steal"&&!demoOn())stealModal(()=>diaryModal(c));else diaryModal(c);});
+$("doneBtn").addEventListener("click",()=>{if(!current)return;const c=current,go2=()=>diaryModal(c);
+ if(demoOn()){go2();return;}
+ if(c.a==="steal")stealModal(go2);else if(c.a==="swap")swapModal(go2);
+ else{if(c.a==="token"){tok[drawer]++;updatePass();toast("+1 gettone per "+S.names[drawer]+" 🎟");react("cheer","Gettone bonus!");}
+  if(c.a==="double"){keepTurn=true;toast("Doppio turno: pesca ancora!");react("cheer","Doppio turno!");}go2();}});
+function swapCoupons(m,t){const a=S.coupons[m],b=S.coupons[t],o=a.owner;a.owner=b.owner;b.owner=o;a.at=b.at=Date.now();save();updateBadge();}
+function swapModal(next){const me=drawer,o=me==="a"?"b":"a",own=w=>Object.keys(S.coupons).filter(id=>byId(id)&&S.coupons[id].owner===w&&!S.coupons[id].used),mine=own(me),theirs=own(o);
+ if(!mine.length||!theirs.length){toast("Per scambiare serve almeno un coupon a testa 😅");react("wave","Niente da scambiare!");next();return;}
+ const pick=(title,ids,cb)=>{modal(`<h2>🔁 ${title}</h2>${ids.map(id=>`<button class="btn ghost full" data-id="${id}" style="text-align:left">${esc(byId(id).t)}</button>`).join("")}<button class="btn ghost full" id="swSkip">Lascia stare</button>`);
+  $("sheet").querySelectorAll("button[data-id]").forEach(b=>{b.onclick=()=>cb(b.dataset.id);});$("swSkip").onclick=()=>{closeM();next();};};
+ pick("Quale tuo coupon offri?",mine,m=>pick("Quale coupon prendi da "+S.names[o]+"?",theirs,t=>{swapCoupons(m,t);closeM();confetti(100);snd(740,.3);react("cheer","Scambio fatto! 🔁");toast("Coupon scambiati");sbQuip(Q.steal,1);next();}));}
 function stealCoupon(id,to){const c=S.coupons[id];c.owner=to;c.at=Date.now();save();updateBadge();}
 function stealModal(next){const o=drawer==="a"?"b":"a",ids=Object.keys(S.coupons).filter(id=>byId(id)&&S.coupons[id].owner===o&&!S.coupons[id].used);
  if(!ids.length){toast(S.names[o]+" non ha coupon da rubare 😅");react("wave","Mani vuote!");next();return;}
@@ -648,7 +734,7 @@ $("saveBtn").addEventListener("click",()=>{const t=$("newText").value.trim();if(
 function renderCustom(){ // tutte le carte; fino al 9 dicembre quelle del mazzo base sono oscurate (tranne le 3 di prova)
  const sec=c=>demoOn()&&c.id[0]==="b"&&!DEMO.includes(c.id);
  $("customList").innerHTML=Object.keys(CATS).filter(k=>k!=="all").map(k=>{const L=all().filter(c=>c.cat===k);if(!L.length)return "";
-  return `<h3 style="color:${CATS[k].c}">${CATS[k].n} · ${L.length}</h3>`+L.map(c=>sec(c)?`<div class="item glass" style="--c:${CATS[k].c};opacity:.65"><div class="t">🔒 Carta segreta<small>Si scopre dal 9 dicembre</small></div></div>`:`<div class="item glass" style="--c:${CATS[k].c}"><div class="t">${esc(c.t)}<small>${["","Dolce","Media","Audace"][c.l]||""}${c.s?" · ⏱ "+tf(c.s):""}${c.id[0]==="c"?" · tua":""}</small></div>${c.id[0]==="c"?`<button class="icon-btn" data-id="${c.id}" aria-label="Elimina">${svg("trash")}</button>`:""}</div>`).join("");}).join("");}
+  return `<h3 style="color:${CATS[k].c}">${CATS[k].n} · ${L.length}</h3>`+L.map(c=>sec(c)?`<div class="item glass" style="--c:${CATS[k].c};opacity:.65"><div class="t">🔒 Carta segreta<small>Si scopre dal 9 dicembre</small></div></div>`:`<div class="item glass" style="--c:${CATS[k].c}"><div class="t">${esc(c.t)}<small>${["","Dolce","Media","Audace"][c.l]||""}${c.s?" · ⏱ "+tf(c.s):""}${c.id[0]==="c"?" · tua":""}${c.o?" · solo turno di "+S.names[c.o]:""}</small></div>${c.id[0]==="c"?`<button class="icon-btn" data-id="${c.id}" aria-label="Elimina">${svg("trash")}</button>`:""}</div>`).join("");}).join("");}
 let undoT;
 function showUndo(msg,snap){const t=$("utoast");t.innerHTML=`<span>${esc(msg)}</span><button id="utBtn">Annulla</button>`;t.classList.add("on");clearTimeout(undoT);undoT=setTimeout(()=>t.classList.remove("on"),7000);
  $("utBtn").onclick=()=>{t.classList.remove("on");restoreSnap(snap);};}
@@ -813,7 +899,19 @@ document.addEventListener("keydown",e=>{if(e.code!=="Space"||!document.documentE
 function sbMsg(text,act,key){if(key){if(S.notif[key])return;S.notif[key]=1;}
  S.chat.push({id:"s"+Date.now()+Math.random().toString(36).slice(2,5),t:Date.now(),from:"sbang",text,act:act||null,read:false});
  if(S.chat.length>120)S.chat=S.chat.slice(-120);save();updateChatDot();}
-const updateChatDot=()=>{const d=$("chatDot");if(d)d.style.display=S.chat.some(m=>!m.read&&!m.mine)?"block":"none";};
+let lastUnread=0,attnT,nbT;
+const updateChatDot=()=>{const d=$("chatDot"),n=S.chat.filter(m=>!m.read&&!m.mine).length;
+ if(d){d.style.display=n?"block":"none";d.textContent=n>9?"9+":String(n);}$("chatBtn").classList.toggle("alert",n>0);
+ if(n>lastUnread)attn();lastUnread=n;}
+function attn(){clearTimeout(attnT);attnT=setTimeout(doAttn,900);} // raggruppa i messaggi che arrivano insieme
+function doAttn(){if($("splash").classList.contains("on")){attnT=setTimeout(doAttn,1500);return;} // aspetta che finisca il banner iniziale
+ const un=S.chat.filter(m=>!m.read&&!m.mine);if(!un.length||$("chat").classList.contains("on"))return;
+ const last=un[un.length-1],b=$("nbanner"),src=mimg(cur()),who=last.from==="sbang"?cur().n:(S.names[last.from]||"Messaggio");
+ b.innerHTML=`<div class="av">${src?`<img src="${src}" alt="">`:"🦀"}</div><div class="bt"><b>${esc(who)}${un.length>1?" · "+un.length+" nuovi messaggi":""}</b><span>${esc(last.text)}</span><small>Tocca per aprire la chat</small></div>`;
+ b.classList.add("on");clearTimeout(nbT);nbT=setTimeout(()=>b.classList.remove("on"),7000);
+ const bt=$("chatBtn");bt.classList.remove("bang");void bt.offsetWidth;bt.classList.add("bang");setTimeout(()=>bt.classList.remove("bang"),1500);
+ snd(880,.15);setTimeout(()=>snd(1175,.28),170);buzz([70,50,70,50,120]);react("hop","Hai un messaggio! 💬");}
+$("nbanner").addEventListener("click",()=>{$("nbanner").classList.remove("on");openChat();});
 function updateChatBtn(){const src=mimg(cur());$("chatAv").innerHTML=src?`<img src="${src}" alt="">`:"🦀";}
 const _im0=initMascot;initMascot=function(){_im0();updateChatBtn();};
 function dailyMsgs(){const t=now(),y=t.getFullYear(),m=t.getMonth(),d=t.getDate(),k=y+"-"+(m+1)+"-"+d;
@@ -842,7 +940,7 @@ function renderChat(){const o=S.me==="a"?"b":"a",src=mimg(cur()),fmt=t=>{const d
  <div class="ctip"><span>Per far arrivare i messaggi a ${esc(S.names[o]||"lui/lei")}, invia i dati su WhatsApp.</span><button id="cWa">💬 Invia</button></div>
  <div class="cin"><input type="text" id="cIn" maxlength="300" placeholder="Scrivi a ${esc(S.names[o]||"lui/lei")}…"><button id="cSend" aria-label="Invia">↑</button></div></div>`;
  const c=$("cmsgs");c.scrollTop=c.scrollHeight;}
-function openChat(){renderChat();$("chat").classList.add("on");S.chat.forEach(m=>{if(!m.mine)m.read=true;});save();updateChatDot();snd(520,.08);react("wave","Ciao! 💬");}
+function openChat(){$("nbanner").classList.remove("on");renderChat();$("chat").classList.add("on");S.chat.forEach(m=>{if(!m.mine)m.read=true;});save();updateChatDot();snd(520,.08);react("wave","Ciao! 💬");}
 const closeChat=()=>$("chat").classList.remove("on");
 function sendChat(){const i=$("cIn"),t=i.value.trim();if(!t)return;if(!S.me){toast("Imposta prima di chi è questo telefono");return;}
  S.chat.push({id:"u"+Date.now()+Math.random().toString(36).slice(2,5),t:Date.now(),from:S.me,text:t.slice(0,300),read:true,mine:true});save();renderChat();snd(660,.1);react("hop","Messaggio pronto! 💌");setTimeout(()=>sbQuip(Q.send,1),700);}
@@ -852,7 +950,8 @@ $("chat").addEventListener("click",e=>{const t=e.target;if(t.id==="chat"||t.clos
  else if(t.id==="cSend")sendChat();else if(t.id==="cWa")waShare(enc({share:buildShare()}),"sbangy-dati.txt");});
 $("chat").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="cIn"){e.preventDefault();sendChat();}});
 /* ================= GETTONI, CAPSULE, PERSONALITÀ DI SBANG ================= */
-function pickCard(pool){S.seen=S.seen||[];let fresh=pool.filter(c=>!S.seen.includes(c.id)); // il mazzo si esaurisce prima di ricominciare
+function pickCard(pool){pool=pool.filter(c=>!c.o||c.o===S.turn);if(!pool.length)return null; // alcune carte escono solo nel turno di una persona
+ S.seen=S.seen||[];let fresh=pool.filter(c=>!S.seen.includes(c.id)); // il mazzo si esaurisce prima di ricominciare
  if(!fresh.length){S.seen=S.seen.filter(id=>!pool.some(c=>c.id===id));fresh=pool;toast("Mazzo rimescolato 🔀");}
  const w=fresh.map(c=>c.r?.3:1),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,i=0;while(i<fresh.length-1&&x>=w[i]){x-=w[i];i++;}
  S.seen.push(fresh[i].id);return fresh[i];} // le carte rare escono con probabilità ridotta
